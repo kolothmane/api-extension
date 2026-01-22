@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    body { background: #000; color: #666; font-family: sans-serif; width: 280px; padding: 15px; margin: 0; }
+    label { font-size: 10px; color: #888; display: block; margin-bottom: 2px; }
+    input { width: 100%; background: #111; border: 1px solid #333; color: #fff; padding: 6px; box-sizing: border-box; margin-bottom: 10px; border-radius: 3px; font-size: 12px; }
+    input:focus { border-color: #555; outline: none; }
+    button { width: 100%; background: #222; color: #ccc; border: 1px solid #333; padding: 8px; cursor: pointer; border-radius: 3px; font-size: 11px; margin-top: 5px; }
+    button:hover { background: #333; color: white; }
+    button:disabled { background: #111; color: #444; cursor: not-allowed; }
+    .status { font-size: 10px; color: #444; margin-top: 8px; text-align: center; }
+  </style>
+</head>
+<body>
+  <label>Clé 1: API IA (OpenAI, Perplexity...)</label>
+  <input type="password" id="apiKey" placeholder="sk-..." />
+  
+  <label>Clé 2: Licence Admin</label>
+  <input type="password" id="licenseKey" placeholder="Licence..." />
+  
+  <button id="save">Vérifier & Sauvegarder</button>
+  <div id="status" class="status"></div>
+  <script src="popup.js"></script>
+</body>
+</html>

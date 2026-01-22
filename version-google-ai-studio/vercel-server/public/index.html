@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Licences</title>
+    <style>
+        body {
+            background-color: #050505;
+            color: #e5e5e5;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            width: 100%;
+            max-width: 400px;
+            padding: 30px;
+            background: #0a0a0a;
+            border: 1px solid #222;
+            border-radius: 8px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+        h1 { font-size: 18px; text-transform: uppercase; letter-spacing: 1px; color: #666; text-align: center; margin-bottom: 25px; }
+        
+        .group { margin-bottom: 20px; }
+        label { display: block; font-size: 11px; font-weight: bold; color: #555; margin-bottom: 5px; }
+        
+        input, select {
+            width: 100%;
+            padding: 10px;
+            background: #111;
+            border: 1px solid #333;
+            color: #fff;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 13px;
+        }
+        input:focus, select:focus { border-color: #555; outline: none; }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #fff;
+            color: #000;
+            border: none;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: opacity 0.2s;
+        }
+        button:hover { opacity: 0.9; }
+
+        .result {
+            margin-top: 25px;
+            padding: 15px;
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 4px;
+            text-align: center;
+            display: none;
+        }
+        .key-display {
+            font-family: monospace;
+            font-size: 20px;
+            color: #10b981;
+            margin: 10px 0;
+            letter-spacing: 2px;
+            word-break: break-all;
+        }
+        .info { font-size: 11px; color: #666; }
+        .error { color: #ef4444; text-align: center; font-size: 12px; margin-top: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Générateur de Clés</h1>
+        
+        <div class="group">
+            <label>MOT DE PASSE ADMIN</label>
+            <input type="password" id="password" placeholder="Admin Password" />
+        </div>
+
+        <div class="group">
+            <label>DURÉE DE VALIDITÉ</label>
+            <select id="duration">
+                <option value="infinite">Illimitée (∞)</option>
+                <option value="3600">1 Heure (Test)</option>
+                <option value="86400">24 Heures</option>
+                <option value="2592000">30 Jours</option>
+                <option value="31536000">1 An</option>
+            </select>
+        </div>
+
+        <button id="generateBtn">GÉNÉRER CLÉ</button>
+        <div id="error" class="error"></div>
+
+        <div id="result" class="result">
+            <div class="info">NOUVELLE CLÉ GÉNÉRÉE</div>
+            <div class="key-display" id="keyOutput"></div>
+            <div class="info" id="expiryOutput"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('generateBtn').addEventListener('click', async () => {
+            const password = document.getElementById('password').value;
+            const duration = document.getElementById('duration').value;
+            const errorEl = document.getElementById('error');
+            const resultEl = document.getElementById('result');
+            const btn = document.getElementById('generateBtn');
+
+            if (!password) {
+                errorEl.textContent = "Mot de passe requis";
+                return;
+            }
+
+            errorEl.textContent = "";
+            btn.textContent = "GÉNÉRATION...";
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/admin', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        password: password,
+                        action: 'generate',
+                        duration: duration
+                    })
+                });
+
+                const data = await res.json();
+
+                if (res.ok && data.success) {
+                    resultEl.style.display = 'block';
+                    document.getElementById('keyOutput').textContent = data.key;
+                    document.getElementById('expiryOutput').textContent = 
+                        data.expiresAt === 'Jamais' ? 'Expiration : Jamais' : `Expire le : ${new Date(data.expiresAt).toLocaleString()}`;
+                } else {
+                    errorEl.textContent = data.error || "Erreur inconnue";
+                    resultEl.style.display = 'none';
+                }
+            } catch (e) {
+                errorEl.textContent = "Erreur de connexion au serveur";
+            } finally {
+                btn.textContent = "GÉNÉRER CLÉ";
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
